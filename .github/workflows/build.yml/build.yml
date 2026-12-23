@@ -11,17 +11,24 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout source
+      - name: Checkout
         uses: actions/checkout@v6
 
-      - name: Extract Android project
+      - name: Extract project safely
         run: |
+          mkdir -p /tmp/qa-project
           ZIP_FILE=$(find . -maxdepth 1 -type f -name 'quantum-analyzer*.zip' | head -n 1)
+
           if [ -z "$ZIP_FILE" ]; then
             echo "ZIP tidak ditemukan"
             exit 1
           fi
-          unzip -o "$ZIP_FILE" 'app/*' 'build.gradle' 'settings.gradle' -d .
+
+          unzip -o "$ZIP_FILE" -d /tmp/qa-project
+
+          cp -a /tmp/qa-project/app .
+          cp /tmp/qa-project/build.gradle .
+          cp /tmp/qa-project/settings.gradle .
 
       - name: Setup Java
         uses: actions/setup-java@v5
@@ -42,3 +49,5 @@ jobs:
         with:
           name: Quantum-Analyzer-APK
           path: app/build/outputs/apk/debug/app-debug.apk
+
+    
