@@ -1,0 +1,38 @@
+
+name: Build Quantum Analyzer APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Extract project ZIP
+        run: |
+          ZIP_FILE=$(find . -maxdepth 1 -type f -name 'quantum-analyzer*.zip' | head -n 1)
+          if [ -z "$ZIP_FILE" ]; then
+            echo "ZIP project tidak ditemukan"
+            exit 1
+          fi
+          unzip -o "$ZIP_FILE" -d .
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: '8.7'
+
+      - run: gradle assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: quantum-analyzer-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
