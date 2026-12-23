@@ -14,7 +14,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
-      - name: Extract project safely
+      - name: Extract project safely v2
         run: |
           mkdir -p /tmp/qa-project
           ZIP_FILE=$(find . -maxdepth 1 -type f -name 'quantum-analyzer*.zip' | head -n 1)
